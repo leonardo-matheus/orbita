@@ -19,14 +19,14 @@ session_set_cookie_params([
 ]);
 session_start();
 
-function respond(array $data, int $status = 200): never
+function respond(array $data, int $status = 200): void
 {
     http_response_code($status);
     echo json_encode($data, JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
     exit;
 }
 
-function fail(string $message, int $status = 400): never
+function fail(string $message, int $status = 400): void
 {
     respond(['error' => $message], $status);
 }
@@ -194,7 +194,7 @@ try {
             }
             $result = Debrid\request('POST', '/unrestrict/link', $params);
             $alternatives = is_array($result['alternative'] ?? null) ? $result['alternative'] : [];
-            $entries = array_is_list($result) ? $result : [$result, ...$alternatives];
+            $entries = array_values($result) === $result ? $result : array_merge([$result], array_values($alternatives));
             $downloads = [];
             foreach ($entries as $entry) {
                 if (is_array($entry) && ($download = downloadLink($entry)) !== null) {

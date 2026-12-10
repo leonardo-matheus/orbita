@@ -6,7 +6,7 @@ Em **Adicionar**, cole um magnet por linha ou selecione vários arquivos `.torre
 
 ## Configuração
 
-Requer PHP 8.2 ou superior com `curl`, `mbstring`, `PDO` e `pdo_mysql`, MariaDB e uma conta Real-Debrid. Operações de torrent dependem das permissões da conta.
+Requer PHP 8.0 ou superior com `curl`, `mbstring`, `PDO` e `pdo_mysql`, MariaDB e uma conta Real-Debrid. Operações de torrent dependem das permissões da conta.
 
 Configure as variáveis no ambiente do PHP e no terminal usado para inicializar o banco. Guarde os valores fora do código e da pasta pública.
 
