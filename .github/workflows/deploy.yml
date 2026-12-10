@@ -29,7 +29,7 @@ jobs:
           php -l dist/api.php
 
       - name: Publicar por FTPS
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && vars.DEPLOY_READY == 'true'
         env:
           DEPLOY_FTP_HOST: ${{ vars.DEPLOY_FTP_HOST }}
           DEPLOY_FTP_USER: ${{ secrets.DEPLOY_FTP_USER }}
@@ -38,7 +38,7 @@ jobs:
         run: python3 bin/deploy.py
 
       - name: Verificar produção
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && vars.DEPLOY_READY == 'true'
         env:
           DEPLOY_URL: ${{ vars.DEPLOY_URL }}
         run: |

@@ -41,4 +41,4 @@ Aponte o `DocumentRoot` para `public/`, configure o PHP, habilite HTTPS e injete
 
 `php bin/build.php` gera os arquivos publicáveis em `dist/`, incluindo a API PHP com suas dependências. A versão empacotada também lê `.orbita/config.json` no diretório pai do DocumentRoot. O JSON usa as variáveis da tabela como chaves e deve ficar acessível apenas ao usuário do PHP. Inicialize o MariaDB antes da primeira publicação.
 
-O workflow valida o código e publica `dist/` por FTPS em pushes na `main`. Configure as variáveis `DEPLOY_FTP_HOST`, `DEPLOY_FTP_DIR` e `DEPLOY_URL` e os secrets `DEPLOY_FTP_USER` e `DEPLOY_FTP_PASSWORD`. O caminho FTPS é relativo à raiz visível para o login. A configuração de execução fica no servidor.
+O workflow valida o código em pushes na `main` e publica `dist/` por FTPS após a ativação da hospedagem. Configure as variáveis `DEPLOY_FTP_HOST`, `DEPLOY_FTP_DIR` e `DEPLOY_URL` e os secrets `DEPLOY_FTP_USER` e `DEPLOY_FTP_PASSWORD`. O caminho FTPS é relativo à raiz visível para o login. Depois de inicializar o banco e a configuração privada no servidor, defina `DEPLOY_READY=true` para habilitar a publicação.
