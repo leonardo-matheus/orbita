@@ -1,0 +1,5 @@
+/dist/
+/.orbita/
+/.env
+/.env.*
+__pycache__/

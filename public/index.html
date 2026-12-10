@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="theme-color" content="#14161b">
+    <title>Órbita · Biblioteca Real-Debrid</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <main id="login" class="login-area" hidden>
+        <form id="login-form" class="login-card">
+            <div class="brand"><span class="brand-mark" aria-hidden="true">◈</span> Órbita</div>
+            <h1>Acesse sua biblioteca</h1>
+            <p>Entre para gerenciar seu conteúdo do Real-Debrid.</p>
+            <label>Usuário<input name="username" autocomplete="username" required maxlength="120"></label>
+            <label>Senha<input name="password" type="password" autocomplete="current-password" required maxlength="1024"></label>
+            <p id="login-error" class="message error" role="alert" hidden></p>
+            <button type="submit" class="button primary">Entrar</button>
+        </form>
+    </main>
+    <div id="boot" class="boot" role="status">Abrindo Órbita…</div>
+    <div id="app" class="shell" hidden>
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark" aria-hidden="true">◈</span> Órbita</div>
+            <nav aria-label="Biblioteca" id="navigation">
+                <p class="nav-label">BIBLIOTECA</p>
+                <button type="button" class="nav-item active" data-category="home" aria-current="page"><span class="icon grid" aria-hidden="true"></span> Início <span class="nav-count"></span></button>
+                <button type="button" class="nav-item" data-category="all"><span class="icon folder" aria-hidden="true"></span> Tudo <span class="nav-count"></span></button>
+                <button type="button" class="nav-item" data-category="movie"><span class="icon film" aria-hidden="true"></span> Filmes <span class="nav-count"></span></button>
+                <button type="button" class="nav-item" data-category="series"><span class="icon tv" aria-hidden="true"></span> Séries <span class="nav-count"></span></button>
+                <button type="button" class="nav-item" data-category="game"><span class="icon game" aria-hidden="true"></span> Jogos <span class="nav-count"></span></button>
+                <button type="button" class="nav-item" data-category="other"><span class="icon folder" aria-hidden="true"></span> Outros <span class="nav-count"></span></button>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="connection"><span id="connection-dot"></span><div>Real-Debrid<small id="connection-status">Aguardando sincronização</small></div></div>
+                <div class="profile"><span id="initial" class="avatar" aria-hidden="true"></span><strong id="username"></strong><button type="button" id="logout" class="button text-button">Sair</button></div>
+            </div>
+        </aside>
+        <main class="content">
+            <header class="topbar">
+                <span id="breadcrumb-category" class="breadcrumb">Início</span>
+                <div class="top-actions">
+                    <button type="button" id="refresh" class="button neutral"><span aria-hidden="true">↻</span> Sincronizar</button>
+                    <button type="button" id="add" class="button primary"><span aria-hidden="true">+</span> Adicionar</button>
+                </div>
+            </header>
+            <div class="workspace">
+                <section class="collection" aria-labelledby="collection-title">
+                    <div class="collection-heading">
+                        <div>
+                            <h1 id="collection-title">Coleções</h1>
+                            <p id="result-count" aria-live="polite"></p>
+                        </div>
+                        <div class="switcher view-switch" role="group" aria-label="Visualização da biblioteca" id="view-switch">
+                            <button type="button" class="button" data-view="catalog" aria-pressed="true">Catálogo</button>
+                            <button type="button" class="button" data-view="transfers" aria-pressed="false">Torrents</button>
+                        </div>
+                    </div>
+                    <div class="filters">
+                        <label class="search"><span class="search-icon" aria-hidden="true"></span><input type="search" id="search" placeholder="Buscar título ou etiqueta" aria-label="Buscar título ou etiqueta"></label>
+                        <select id="status-filter" aria-label="Filtrar por status">
+                            <option value="all">Todos os status</option><option value="ready">Disponíveis</option><option value="active">Em andamento</option><option value="pending">Aguardando seleção</option><option value="error">Com problema</option>
+                        </select>
+                        <select id="sort" aria-label="Ordenar itens">
+                            <option value="recent">Mais recentes</option><option value="name">Título de A a Z</option><option value="size">Maior tamanho</option><option value="progress">Maior progresso</option>
+                        </select>
+                    </div>
+                    <p id="feedback" class="message error" role="alert" hidden></p>
+                    <div id="library" class="library"></div>
+                    <nav aria-label="Páginas da biblioteca" id="pagination" class="pagination" hidden>
+                        <button type="button" class="button neutral" id="previous">Anterior</button>
+                        <span id="page-label"></span>
+                        <button type="button" class="button neutral" id="next">Próxima</button>
+                    </nav>
+                </section>
+            </div>
+        </main>
+    </div>
+    <dialog id="dialog" aria-labelledby="dialog-title">
+        <header class="dialog-header"><h2 id="dialog-title"></h2><button type="button" id="close-dialog" class="button icon-button" aria-label="Fechar">×</button></header>
+        <div id="dialog-content"></div>
+        <p id="dialog-error" class="message error" role="alert" hidden></p>
+    </dialog>
+    <template id="add-template">
+        <div class="switcher" role="group" aria-label="Tipo de envio">
+            <button type="button" class="button" data-mode="magnet" aria-pressed="true">Magnet</button>
+            <button type="button" class="button" data-mode="upload" aria-pressed="false">Arquivos .torrent</button>
+            <button type="button" class="button" data-mode="unrestrict" aria-pressed="false">Hospedagem</button>
+        </div>
+        <form data-source="magnet">
+            <label>Links magnet<textarea name="links" placeholder="magnet:?xt=urn:btih:…" rows="4" required></textarea><small>Cole um link por linha.</small></label>
+            <button class="button primary" type="submit">Adicionar magnets</button>
+        </form>
+        <form data-source="upload" enctype="multipart/form-data" hidden>
+            <label class="file-upload">Arquivos .torrent<input type="file" name="torrent" accept=".torrent,application/x-bittorrent" multiple required><small>Limite de 4 MiB por arquivo.</small></label>
+            <button class="button primary" type="submit">Enviar arquivos</button>
+        </form>
+        <form data-source="unrestrict" hidden>
+            <label>Links de hospedagem<textarea name="links" placeholder="https://…" rows="4" required></textarea><small>Cole um link de arquivo por linha.</small></label>
+            <label>Senha dos arquivos (opcional)<input type="password" name="password" autocomplete="off" maxlength="1024"></label>
+            <details class="hoster-directory">
+                <summary>Serviços suportados</summary>
+                <p id="hoster-list" aria-live="polite">Consultando serviços…</p>
+            </details>
+            <button class="button primary" type="submit">Gerar links de download</button>
+        </form>
+        <section class="queue" aria-label="Resultados do envio" hidden>
+            <div class="queue-heading"><p class="queue-summary" role="status"></p><button class="button neutral stop-queue" type="button" hidden>Parar fila</button></div>
+            <ul class="detail-list queue-list"></ul>
+        </section>
+    </template>
+    <template id="edit-template">
+        <form id="edit-form">
+            <label>Título na biblioteca<input name="title" maxlength="160"></label>
+            <label>Categoria<select name="category"><option value="">Detectar automaticamente</option><option value="movie">Filme</option><option value="series">Série</option><option value="game">Jogo</option><option value="other">Outros</option></select></label>
+            <label>Etiquetas<input name="tags" placeholder="Ex.: favoritos, 4K" maxlength="370"><small>Separe por vírgulas.</small></label>
+            <button class="button primary" type="submit">Salvar alterações</button>
+        </form>
+    </template>
+    <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

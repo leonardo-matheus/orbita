@@ -1,0 +1,46 @@
+name: Build e deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbita-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validar e gerar a distribuição
+        run: |
+          php -l public/api.php
+          php -l src/library.php
+          php -l src/real-debrid.php
+          php -l bin/init-db.php
+          node --check public/app.js
+          php bin/build.php
+          php -l dist/api.php
+
+      - name: Publicar por FTPS
+        if: github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_FTP_HOST: ${{ vars.DEPLOY_FTP_HOST }}
+          DEPLOY_FTP_USER: ${{ secrets.DEPLOY_FTP_USER }}
+          DEPLOY_FTP_PASSWORD: ${{ secrets.DEPLOY_FTP_PASSWORD }}
+          DEPLOY_FTP_DIR: ${{ vars.DEPLOY_FTP_DIR }}
+        run: python3 bin/deploy.py
+
+      - name: Verificar produção
+        if: github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_URL: ${{ vars.DEPLOY_URL }}
+        run: |
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 25 --retry 4 --retry-all-errors --http1.1 "${DEPLOY_URL%/}/api.php?action=session" -o /tmp/orbita-session.json
+          python3 -c 'import json; assert json.load(open("/tmp/orbita-session.json"))["configured"] is True'
